@@ -30,11 +30,19 @@ OctoFit Tracker is a three-tier application for a school fitness program. The st
 
 ## Implementation decisions
 
-Ordre : schémas Mongoose et validation, seed idempotent, API (activités, équipes, classement, suggestions), client API frontend, routes React.
-Ports uniquement : 27017 (MongoDB), 8000 (Express), 5173 (Vite).
-Frontend : chemins relatifs /api, états de chargement, vide et erreur accessibles.
+- **Order of work**: data tier first, then API, then frontend. Each layer must pass its own test suite before starting the next.
+- **Data tier**: complete Mongoose schemas with required fields and validation for users, teams, activities and workouts. Keep the seed idempotent and preserve sentinel data.
+- **Activities**: validate `userId` and `teamId` as well-formed IDs of existing records, answer with a 4xx (never a 500 from a cast error), and compute `points` and `occurredAt` on creation.
+- **Teams**: keep submitted `name` and `mascot`; reject a team without a name with `400`.
+- **Leaderboard**: aggregate activity points per team, sort highest first, return `teamName`, `totalPoints` and a 1-based `rank`.
+- **Workout suggestions**: match the seeded user by email, base the first suggestion's `focus` and `reason` on the user's goal or recent activity, and return `404` for an unknown email.
+- **Frontend**: use a shared API client with relative `/api` paths (proxied by Vite to port 8000), and implement loading, empty and accessible error states on every route.
+- **Ports**: only 27017 (MongoDB), 8000 (Express) and 5173 (Vite).
 
 ## Test plan
 
-Après chaque couche, lancer sa suite : data, puis api, puis frontend.
-Terminer par les builds backend et frontend.
+- Baseline: data suite 4 failing, API suite 4 failing, frontend suite 15 failing.
+- Run `npm run test:data --prefix octofit-tracker/backend` after the data tier changes.
+- Run `npm run test:api --prefix octofit-tracker/backend` after the API changes.
+- Run `npm test --prefix octofit-tracker/frontend` after the frontend changes.
+- Finish with the backend and frontend builds, and confirm all suites are green.
