@@ -28,21 +28,20 @@ OctoFit Tracker is a three-tier application for a school fitness program. The st
 
 ## Implementation decisions
 
-## Implementation decisions
-
-- **Order of work**: data tier first, then API, then frontend. Each layer must pass its own test suite before starting the next.
-- **Data tier**: complete Mongoose schemas with required fields and validation for users, teams, activities and workouts. Keep the seed idempotent and preserve sentinel data.
-- **Activities**: validate `userId` and `teamId` as well-formed IDs of existing records, answer with a 4xx (never a 500 from a cast error), and compute `points` and `occurredAt` on creation.
-- **Teams**: keep submitted `name` and `mascot`; reject a team without a name with `400`.
-- **Leaderboard**: aggregate activity points per team, sort highest first, return `teamName`, `totalPoints` and a 1-based `rank`.
-- **Workout suggestions**: match the seeded user by email, base the first suggestion's `focus` and `reason` on the user's goal or recent activity, and return `404` for an unknown email.
-- **Frontend**: use a shared API client with relative `/api` paths (proxied by Vite to port 8000), and implement loading, empty and accessible error states on every route.
-- **Ports**: only 27017 (MongoDB), 8000 (Express) and 5173 (Vite).
+- Presentation tier decision: React 19 with Vite and React Router, a shared getJson API client using relative /api paths, and loading, empty and accessible error states on every route.
+- Logic tier decision: Express and TypeScript routes and services on port 8000, with validation that answers 4xx instead of 500 on bad input.
+- Data tier decision: Mongoose schemas with required fields and validation, plus an idempotent seed that never clears unrelated records.
+- Activity tracking approach: validate userId and teamId against existing records, then store type, minutes, computed points and occurredAt.
+- Team management approach: list and create teams with name and mascot, and reject a team without a name with a 400.
+- Leaderboard approach: aggregate activity points per team, sort highest first, and return teamName, totalPoints and a 1-based rank.
+- Workout suggestions approach: find the seeded user by email, base focus and reason on the goal or recent activity, and return 404 for an unknown email.
 
 ## Test plan
 
-- Baseline: data suite 4 failing, API suite 4 failing, frontend suite 15 failing.
-- Run `npm run test:data --prefix octofit-tracker/backend` after the data tier changes.
-- Run `npm run test:api --prefix octofit-tracker/backend` after the API changes.
-- Run `npm test --prefix octofit-tracker/frontend` after the frontend changes.
-- Finish with the backend and frontend builds, and confirm all suites are green.
+Run each suite after finishing its tier, in this order:
+
+npm run test:data --prefix octofit-tracker/backend
+npm run test:api --prefix octofit-tracker/backend
+npm test --prefix octofit-tracker/frontend
+
+Finish with the backend and frontend builds.
