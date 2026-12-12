@@ -28,22 +28,13 @@ OctoFit Tracker is a three-tier application for a school fitness program. The st
 
 ## Implementation decisions
 
-Record your plan here before editing code.
+## Implementation decisions
 
-- Presentation tier decision:
-- Logic tier decision:
-- Data tier decision:
-- Activity tracking approach:
-- Team management approach:
-- Leaderboard approach:
-- Workout suggestions approach:
+Ordre : schémas Mongoose et validation, seed idempotent, API (activités, équipes, classement, suggestions), client API frontend, routes React.
+Ports uniquement : 27017 (MongoDB), 8000 (Express), 5173 (Vite).
+Frontend : chemins relatifs /api, états de chargement, vide et erreur accessibles.
 
 ## Test plan
 
-Record the commands you run and what each failure means.
-
-- Data-tier command: `npm run test:data --prefix octofit-tracker/backend`
-- API command: `npm run test:api --prefix octofit-tracker/backend`
-- Frontend command: `npm test --prefix octofit-tracker/frontend`
-- Backend build command: `npm run build --prefix octofit-tracker/backend`
-- Frontend build command: `npm run build --prefix octofit-tracker/frontend`
+Après chaque couche, lancer sa suite : data, puis api, puis frontend.
+Terminer par les builds backend et frontend.
