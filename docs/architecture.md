@@ -28,22 +28,20 @@ OctoFit Tracker is a three-tier application for a school fitness program. The st
 
 ## Implementation decisions
 
-Record your plan here before editing code.
-
-- Presentation tier decision:
-- Logic tier decision:
-- Data tier decision:
-- Activity tracking approach:
-- Team management approach:
-- Leaderboard approach:
-- Workout suggestions approach:
+- Presentation tier decision: React 19 with Vite and React Router, a shared getJson API client using relative /api paths, and loading, empty and accessible error states on every route.
+- Logic tier decision: Express and TypeScript routes and services on port 8000, with validation that answers 4xx instead of 500 on bad input.
+- Data tier decision: Mongoose schemas with required fields and validation, plus an idempotent seed that never clears unrelated records.
+- Activity tracking approach: validate userId and teamId against existing records, then store type, minutes, computed points and occurredAt.
+- Team management approach: list and create teams with name and mascot, and reject a team without a name with a 400.
+- Leaderboard approach: aggregate activity points per team, sort highest first, and return teamName, totalPoints and a 1-based rank.
+- Workout suggestions approach: find the seeded user by email, base focus and reason on the goal or recent activity, and return 404 for an unknown email.
 
 ## Test plan
 
-Record the commands you run and what each failure means.
+Run each suite after finishing its tier, in this order:
 
-- Data-tier command: `npm run test:data --prefix octofit-tracker/backend`
-- API command: `npm run test:api --prefix octofit-tracker/backend`
-- Frontend command: `npm test --prefix octofit-tracker/frontend`
-- Backend build command: `npm run build --prefix octofit-tracker/backend`
-- Frontend build command: `npm run build --prefix octofit-tracker/frontend`
+npm run test:data --prefix octofit-tracker/backend
+npm run test:api --prefix octofit-tracker/backend
+npm test --prefix octofit-tracker/frontend
+
+Finish with the backend and frontend builds.
